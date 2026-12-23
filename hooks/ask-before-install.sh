@@ -14,7 +14,7 @@ function is_install(seg,    n, t, i, w, prog, args, nw, words, flags, sudo) {
     sub(/^[ \t\r]+/, "", seg)
     if (seg ~ /^sudo[ \t]/) sudo = 1
     # 去掉不影響「實際跑哪支程式」的開頭
-    if (sub(/^(sudo|env|command|exec|time|nohup)([ \t]+-[^ \t]+)*[ \t]+/, "", seg)) continue
+    if (sub(/^(sudo|env|command|exec|time|nohup)([ \t]+(-[A-Za-z]*u[ \t]+[^ \t]+|-[^ \t]+))*[ \t]+/, "", seg)) continue
     if (sub(/^timeout([ \t]+-[^ \t]+)*[ \t]+[0-9.]+[smhd]?[ \t]+/, "", seg)) continue
     if (sub(/^(then|do|else|if|while|!|[{])[ \t]+/, "", seg)) continue
     if (sub(/^[A-Za-z_][A-Za-z0-9_]*=("[^"]*"|\047[^\047]*\047|[^ \t"\047]*)[ \t]+/, "", seg)) continue
@@ -41,7 +41,7 @@ function is_install(seg,    n, t, i, w, prog, args, nw, words, flags, sudo) {
 
   # skill / MCP 安裝工具，直接執行或透過 npx 類工具執行
   if (prog ~ /^(skills|clawhub)$/) return is_verb(words[1])
-  if (prog ~ /^(npx|bunx|npm|pnpm|yarn|bun)$/)
+  if (prog ~ /^(npx|pnpx|bunx|npm|pnpm|yarn|bun)$/)
     for (i = 1; i < nw; i++)
       if (words[i] ~ /^(skills|clawhub|@smithery\/cli)(@.*)?$/ && is_verb(words[i + 1])) return 1
 
@@ -54,6 +54,7 @@ function is_install(seg,    n, t, i, w, prog, args, nw, words, flags, sudo) {
 
   # 全域套件
   if (prog ~ /^(npm|pnpm|bun)$/) {
+    if (words[1] == "run") return 0
     if (flags !~ / (-g|--global|--location=global) / && !(flags ~ / --location / && args ~ /--location[ \t]+global/)) return 0
     for (i = 1; i <= nw; i++) if (is_verb(words[i])) return 1
     return 0

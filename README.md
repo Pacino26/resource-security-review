@@ -75,11 +75,11 @@ claude plugin update resource-security-review@resource-security-review
 - **MCP server**：`claude mcp add`、`npx @smithery/cli install`
 - **全域套件**：`npm` / `pnpm` / `bun` 加 `-g`、`yarn global add`、`pipx install`、`uv tool install`、`pip install` 加 `--user` 或 `--break-system-packages`、`sudo pip install`
 
-它只提醒、不會自動評估：看到確認時，還沒評估過就先拒絕，請 Claude 評估完再裝。它只比對指令文字，不連網、不寫檔，也不執行那個指令。
+它只提醒、不會自動評估：看到確認時，還沒評估過就先拒絕，請 Claude 評估完再裝。它只比對指令文字，不連網、不寫檔，也不執行那個指令。所以寫文件、commit 訊息或搜尋時，文字裡剛好有這些安裝指令也可能跳出確認，確定不是在安裝就直接放行。
 
-**不會攔的**：專案內的 `npm install`、一般的 `pip install`、`brew install`、`curl ... | bash`、直接改設定檔或把檔案複製進 skills 資料夾，以及你自己在終端機或 `/plugin` 介面安裝。Windows 需要 Git Bash (裝 Git for Windows 就有)，沒有的話這個 hook 不會作用，也不影響其他指令。
+**不會攔的**：專案內的 `npm install`、一般的 `pip install`、`brew install`、`curl ... | bash`、直接改設定檔或把檔案複製進 skills 資料夾，以及你自己在終端機或 `/plugin` 介面安裝。Windows 需要 Git Bash (裝 Git for Windows 就有)，沒有的話這個 hook 不會作用，指令照常執行，但可能看到 hook 失敗的通知 (需要 Claude Code v2.1.295 以上)。
 
-不想要這個確認，只能停用整個 plugin。
+這個確認沒有單獨的開關。不想要的話，可以停用整個 plugin，或在設定檔加上 `"disableAllHooks": true` 關掉所有 hooks (你自己設的也會一起停)。
 
 ### 讓 Claude 先評估再裝
 

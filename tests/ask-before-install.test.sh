@@ -37,18 +37,23 @@ gh extension install foo/bar
 cd /tmp && npx skills add foo/bar
 FOO="a b" npm i -g foo
 sudo -E npm i -g foo
+sudo -H -u bob npm i -g foo
+env -u FOO npm i -g foo
+pnpx skills add foo/bar
 timeout 60 npm i -g foo
 bash -lc "npm i -g foo"
 echo $(npm i -g foo)
 if true; then npm i -g foo; fi
-'''.strip().splitlines() + ["ls\nnpx skills add foo/bar", "npm install \\\n  -g foo", "npm\ti\t-g foo"]
+'''.strip().splitlines() + ["ls\nnpx skills add foo/bar", "npm install \\\n  -g foo", "npm\ti\t-g foo",
+    # 已知的誤攔：不解析引號與 heredoc，文字裡的安裝指令也會問 (README 有說明)
+    "cat > a.md <<'EOF'\nnpm install -g foo\nEOF", 'grep -E "a|npm install -g" .']
 
 PASS = r'''
 npm install
 npm install foo
 npm ci
 npm ls -g
-npm run add -- -g2
+npm run add -- --global
 npx skills list
 npx skills find react
 npx eslint .
