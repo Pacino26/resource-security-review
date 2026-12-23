@@ -48,6 +48,7 @@ Claude Code plugin：第三方資源 (Chrome 外掛、GitHub repo、Claude Skill
 
 4. **載入**：用指令或 Manage plugins 裝的，重開 Claude Code 或在對話框輸入 `/reload-plugins`。用改設定檔裝的，要開一個新的 session 才會開始下載 (在背景進行)，還沒出現就再開一次新 session。
 5. **開啟自動更新 (建議)**：見下一節。改設定檔安裝的已經開好了。
+6. **加上「先評估再裝」的規則 (建議，由你自己決定要不要加)**：只裝 plugin 的話，通常要你開口請它評估才會跑。做法見下方「讓 Claude 先評估再裝」。
 
 ### 開啟自動更新
 
@@ -64,6 +65,16 @@ Claude Code plugin：第三方資源 (Chrome 外掛、GitHub repo、Claude Skill
 claude plugin marketplace update resource-security-review
 claude plugin update resource-security-review@resource-security-review
 ```
+
+### 讓 Claude 先評估再裝
+
+你直接說「幫我找個 skill 裝起來」時，Claude 可能會跳過評估、直接安裝。想避免的話，把下面這條加進你自己的 `~/.claude/CLAUDE.md` (沒有這個檔案就新增一個)：
+
+```markdown
+- 不自行安裝 skill、plugin、MCP server 或全域套件 (含 npx skills add、marketplace)；要裝先跑 resource-security-review，把報告給我看過、我同意後才裝
+```
+
+這個檔案會影響你之後每一個 session，所以這個 plugin 不會自己去改它。請自己貼上，或看過內容後明確請 Claude 幫你加；Claude 幫你安裝時，沒有你同意也不該動這個檔案。加好之後，開新的 session 才會生效。
 
 ## 怎麼用
 
@@ -87,6 +98,9 @@ claude plugin update resource-security-review@resource-security-review
 **跟一般檢查不同的地方**：現在有攻擊會在 README 或 SKILL.md 裡藏給 AI 看的指令 (隱藏註解、零寬字元、白底白字)，讓「幫你檢查的 AI」先被騙。這個 skill 會把目標內容全部當成資料，不照著做；一發現這類藏起來的指令，就直接判 🔴。
 
 **限制**
+- 它能降低風險，不能保證擋下所有惡意程式：評估靠 AI 判讀，可能看漏
+- 「先評估再裝」的規則是給 Claude 的指示，不是強制的鎖，偶爾可能沒照做；你自己在終端機下指令安裝時，它也管不到
+- 不會回頭檢查之前已經裝好的東西，要另外請它逐一評估
 - 結論只對「評估當下的版本」有效，工具更新後建議重評 (特別是會自動更新的 Chrome 外掛和遠端 MCP)
 - 工具安裝時才另外下載的程式 (npx、pip、遠端伺服器) 不在報告的檢查範圍內
 - 權限很大的工具，還是建議在隔離環境 (VM、測試帳號) 實際試過再用
