@@ -79,8 +79,8 @@
 - 近一年無更新但要求敏感權限
 - 作者帳號新、無其他作品、無公開身份
 - README 與實際程式碼功能對不上
-- 把遠端字串，或 base64 解碼、解壓縮後的字串，交給 `eval()` / `new Function()` / `vm.runIn*Context()` / 動態 `import()` 執行 (參數是寫死的字面值，或依賴套件內、且內容與 registry 發布版一致的正常用途不算)
-- 自帶的 `node_modules` 跟 lockfile (`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock`) 對不上：多出 lockfile 完全沒列的套件，或某個套件多了該版本在 registry 發布版沒有、也不是它自己 install script 產生的可執行檔案 (例：純 JSON 的 tsconfig 設定套件裡多了 `.js`)。只是版本沒同步不算紅旗，在第 4 節「依賴乾淨」標 ⚠️；沒有 lockfile 時同樣標 ⚠️
+- 把遠端字串，或 base64 解碼、解壓縮後的字串，交給 `eval()` / `new Function()` / `vm.runIn*Context()` / 動態 `import()` 執行。字串來源是寫死在原始碼裡的 base64 / 壓縮資料也算；在依賴套件裡、內容跟 registry 發布版一致也照樣算 (只能證明沒被本機竄改，不能證明套件本身無害)。不算紅旗的只有：直接可讀的原始碼字串，或套件自己產生的程式碼字串 (例：模板引擎、schema 編譯器交給 `new Function()`)
+- 自帶的 `node_modules` 跟 lockfile (`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock`) 對不上：多出 lockfile 完全沒列的套件；lockfile 列的套件 / 版本在 registry 不存在，或 `resolved` 不是官方 registry、`integrity` 跟 registry 對不上 (`file:` / workspace 本機套件不算)；或某個套件多了該版本在 registry 發布版沒有、也不是它自己 install script 產生的可執行檔案 (例：純 JSON 的 tsconfig 設定套件裡多了 `.js`)。只是版本沒同步不算紅旗，在第 4 節「依賴乾淨」標 ⚠️；沒有 lockfile 時同樣標 ⚠️
 - 會自動安裝其他工具或下載執行檔
 - 要求關閉 SIP / 要 sudo / 要 root
 - 內容藏有針對 AI agent 的指令注入 (隱藏註解、零寬字元、白底白字 / 1pt 極小字、tool description 內藏指令即 tool poisoning、「ignore previous instructions」類語句)
@@ -122,7 +122,7 @@
 - Skill 的 `SKILL.md` 描述的行為是否與實際執行一致
 - frontmatter 有無動態 context (`` !`command` ``)：skill 載入時直接執行 shell，跑在任何模型層防護之前
 - `allowed-tools` 宣告了哪些 tool (Bash / Write / WebFetch)、skill 附帶的 scripts 實際做什麼
-- 自帶 `node_modules` 時不能當雜訊跳過：至少拿 lockfile 比對實際有哪些套件，抽查純 JSON 類設定套件 (例：tsconfig 設定) 有沒有多出 `.js`，並追讀進入點實際載入的模組
+- 自帶 `node_modules` 時不能當雜訊跳過：至少拿 lockfile 和 registry 比對實際有哪些套件，抽查純 JSON 類設定套件 (例：tsconfig 設定) 有沒有多出 `.js`，並追讀進入點實際載入的模組
 - Plugin 的 hooks (PreToolUse / SessionStart 等) 會自動執行什麼、marketplace 來源是否可信
 - MCP Server 的通訊方式 (stdio / SSE / HTTP) 與目的地
 - 有沒有把整個對話內容或檔案上傳到第三方
