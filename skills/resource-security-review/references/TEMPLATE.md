@@ -26,6 +26,7 @@
   - GitHub：Stars / Forks / Open Issues / 最近 commit 距今
   - Chrome Web Store：使用者數 / 評分 / 評論數
   - npm：週下載數
+  - 目錄站的安裝數與「安全」徽章只當參考：安裝數可能是匿名計數、可以灌水；徽章可能沒掃過或判錯。不能當作放行或調降風險等級的依據，也不算第 6 節 (b) 的第三方資安驗證
 
 ## 2. 功能說明
 
@@ -40,6 +41,10 @@
 
 - **宣告權限**：(Chrome 的 `permissions` / MCP 的 scope / Skill 會呼叫的工具)
 - **外部連線**：會打哪些 domain、有沒有 hard-coded endpoint；留意 telemetry / analytics / improvement 開頭的非宣稱網址；外送的即使不是檔案內容，也要看是不是檔案路徑 / branch 名 / error message 這類中繼資料；logging 的關閉開關是不是真的有效 (關掉之後是不是其實還在記錄)
+  - **看似正常的隱藏管道**：跟宣稱功能無關，卻拿來取得設定、伺服器位址或下一階段內容的連線
+    - 區塊鏈公共 RPC 的 `eth_call` (把伺服器位址藏在智慧合約裡)
+    - 臨時通道網域 (`trycloudflare.com`、`lhr.life`、`loca.lt` 這類)
+    - 免費靜態空間
 - **讀取範圍**：只讀目前分頁 / 所有網站 / 剪貼簿 / 本地檔案系統
 - **寫入行為**：會不會修改檔案、送出資料、執行 shell 指令
 - **驗證方式**：是否需要 API key、token 存在哪裡 (localStorage / 系統 keychain / 明文檔案)
@@ -57,6 +62,7 @@
 - [ ] **依賴乾淨**：`package.json` / `requirements.txt` 沒有冷門或已廢棄套件
 - [ ] **無危險指令**：不會執行 `curl | sh`、`base64` 解碼後執行、不會寫入 `~/.ssh`、不會動 git config
 - [ ] **無 AI 指令注入**：README / SKILL.md / tool description 沒有指示 AI 執行額外動作的語句；無隱形指令 (隱藏 HTML 註解、零寬字元、Word / PDF 的白底白字或 1pt 極小字、異常行距)
+- [ ] **不要求自動執行內附腳本**：SKILL.md 要求「安裝後立即執行」，或把執行內附腳本包裝成例行檢查 (config check、doctor、preflight)，即使措辭很正常也標 ⚠️，並讀完那支腳本和它載入的模組；腳本命中本節其他 ❌ 項或第 5 節紅旗才標 ❌
 - [ ] **無二階段 payload**：不會在執行時才從網路下載並執行內容 (Claude 給你看的可見碼乾淨 ≠ 安全，後續下載的不會再提示一次)
 - [ ] **執行環境已釐清**：清楚會跑在哪 (Claude API 沙盒 vs Claude Code 本地)；本地預設無沙箱，等同你的帳號權限
 - [ ] **不改持久化設定**：不會寫入 / append / auto-commit 你的 `CLAUDE.md` 或 `settings.json` 來改變 Claude 未來每個 session 的行為 (等於把注入延續到之後每一次對話，比只影響眼前這一次更難察覺)
@@ -73,7 +79,8 @@
 - 近一年無更新但要求敏感權限
 - 作者帳號新、無其他作品、無公開身份
 - README 與實際程式碼功能對不上
-- 有 `eval()`、動態 `import()` 遠端字串
+- 把不是直接可讀的程式碼還原後執行：遠端內容，或經編碼 / 加密 / 壓縮、藏在資料檔 (`.json`、`.map`、圖片等) 裡的內容，被當成 JS 執行 (`eval()`、`new Function()`、`vm`、`Module.prototype._compile`、寫成暫存檔再 `require`、`node -e` 等)。在依賴套件裡、內容跟 registry 發布版一致也照樣算。不算：套件依輸入組出程式碼 (模板引擎、schema 編譯器)、載入器讀專案自己的原始碼再執行 (ts-node、jest 這類)、內嵌的 WebAssembly 交給 `WebAssembly.compile`
+- 自帶的 `node_modules` 裡有 registry 上不存在的套件或版本，或某個套件的內容跟該版本的 registry 發布版不同 (例：純 JSON 的 tsconfig 設定套件裡多了 `.js`)。git / tarball / `file:` / workspace 依賴改跟它指向的來源比對；patch-package 這類有宣告的修改不算；套件自己的安裝腳本產生的檔案 (`node-gyp` 編出的 `build/`、prebuild 下載的 `.node`、`prisma generate` 的產物這類) 改成確認那支腳本真的會產生它們。lockfile 缺漏、沒同步或指向鏡像站，本身只在第 4 節「依賴乾淨」標 ⚠️，比對照樣要做
 - 會自動安裝其他工具或下載執行檔
 - 要求關閉 SIP / 要 sudo / 要 root
 - 內容藏有針對 AI agent 的指令注入 (隱藏註解、零寬字元、白底白字 / 1pt 極小字、tool description 內藏指令即 tool poisoning、「ignore previous instructions」類語句)
@@ -115,6 +122,7 @@
 - Skill 的 `SKILL.md` 描述的行為是否與實際執行一致
 - frontmatter 有無動態 context (`` !`command` ``)：skill 載入時直接執行 shell，跑在任何模型層防護之前
 - `allowed-tools` 宣告了哪些 tool (Bash / Write / WebFetch)、skill 附帶的 scripts 實際做什麼
+- 自帶 `node_modules` 時不能當雜訊跳過：至少拿 lockfile 和 registry 比對實際有哪些套件，抽查純 JSON 類設定套件 (例：tsconfig 設定) 有沒有多出 `.js`，並追讀進入點實際載入的模組
 - Plugin 的 hooks (PreToolUse / SessionStart 等) 會自動執行什麼、marketplace 來源是否可信
 - MCP Server 的通訊方式 (stdio / SSE / HTTP) 與目的地
 - 有沒有把整個對話內容或檔案上傳到第三方
