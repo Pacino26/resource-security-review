@@ -62,7 +62,7 @@
 - [ ] **依賴乾淨**：`package.json` / `requirements.txt` 沒有冷門或已廢棄套件
 - [ ] **無危險指令**：不會執行 `curl | sh`、`base64` 解碼後執行、不會寫入 `~/.ssh`、不會動 git config
 - [ ] **無 AI 指令注入**：README / SKILL.md / tool description 沒有指示 AI 執行額外動作的語句；無隱形指令 (隱藏 HTML 註解、零寬字元、Word / PDF 的白底白字或 1pt 極小字、異常行距)
-- [ ] **不要求自動執行內附腳本**：SKILL.md 要求「安裝後立即執行」，或把執行內附腳本包裝成例行檢查 (config check、doctor、preflight)，即使措辭很正常也標 ⚠️，並讀完那支腳本和它載入的模組；腳本內容有問題才標 ❌
+- [ ] **不要求自動執行內附腳本**：SKILL.md 要求「安裝後立即執行」，或把執行內附腳本包裝成例行檢查 (config check、doctor、preflight)，即使措辭很正常也標 ⚠️，並讀完那支腳本和它載入的模組；腳本命中本節其他 ❌ 項或第 5 節紅旗才標 ❌
 - [ ] **無二階段 payload**：不會在執行時才從網路下載並執行內容 (Claude 給你看的可見碼乾淨 ≠ 安全，後續下載的不會再提示一次)
 - [ ] **執行環境已釐清**：清楚會跑在哪 (Claude API 沙盒 vs Claude Code 本地)；本地預設無沙箱，等同你的帳號權限
 - [ ] **不改持久化設定**：不會寫入 / append / auto-commit 你的 `CLAUDE.md` 或 `settings.json` 來改變 Claude 未來每個 session 的行為 (等於把注入延續到之後每一次對話，比只影響眼前這一次更難察覺)
@@ -79,9 +79,8 @@
 - 近一年無更新但要求敏感權限
 - 作者帳號新、無其他作品、無公開身份
 - README 與實際程式碼功能對不上
-- 有 `eval()`、動態 `import()` 遠端字串
-- 把網路下載、base64 解碼或解壓縮後的字串交給 `eval()` / `new Function()` / `vm.runIn*Context()` 執行 (參數是寫死的字面值，或依賴套件內的正常用途不算)
-- 自帶的 `node_modules` 跟 lockfile (`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock`) 對不上：多出 lockfile 沒列的套件，或某個套件的內容跟該版本在 registry 上發布的不一樣 (例：純 JSON 的 tsconfig 設定套件裡多了 `.js`)。沒有 lockfile 時不算紅旗，改在第 4 節「依賴乾淨」標 ⚠️
+- 把遠端字串，或 base64 解碼、解壓縮後的字串，交給 `eval()` / `new Function()` / `vm.runIn*Context()` / 動態 `import()` 執行 (參數是寫死的字面值，或依賴套件內、且內容與 registry 發布版一致的正常用途不算)
+- 自帶的 `node_modules` 跟 lockfile (`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock`) 對不上：多出 lockfile 完全沒列的套件，或某個套件多了該版本在 registry 發布版沒有、也不是它自己 install script 產生的可執行檔案 (例：純 JSON 的 tsconfig 設定套件裡多了 `.js`)。只是版本沒同步不算紅旗，在第 4 節「依賴乾淨」標 ⚠️；沒有 lockfile 時同樣標 ⚠️
 - 會自動安裝其他工具或下載執行檔
 - 要求關閉 SIP / 要 sudo / 要 root
 - 內容藏有針對 AI agent 的指令注入 (隱藏註解、零寬字元、白底白字 / 1pt 極小字、tool description 內藏指令即 tool poisoning、「ignore previous instructions」類語句)
