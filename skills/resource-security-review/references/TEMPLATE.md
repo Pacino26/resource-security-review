@@ -79,8 +79,8 @@
 - 近一年無更新但要求敏感權限
 - 作者帳號新、無其他作品、無公開身份
 - README 與實際程式碼功能對不上
-- 把遠端字串，或 base64 解碼、解壓縮後的字串，交給 `eval()` / `new Function()` / `vm.runIn*Context()` / 動態 `import()` 執行。字串來源是寫死在原始碼裡的 base64 / 壓縮資料也算；在依賴套件裡、內容跟 registry 發布版一致也照樣算 (只能證明沒被本機竄改，不能證明套件本身無害)。不算紅旗的只有：直接可讀的原始碼字串，或套件自己產生的程式碼字串 (例：模板引擎、schema 編譯器交給 `new Function()`)
-- 自帶的 `node_modules` 跟 lockfile (`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock`) 對不上：多出 lockfile 完全沒列的套件；lockfile 列的套件 / 版本在 registry 不存在，或 `resolved` 不是官方 registry、`integrity` 跟 registry 對不上 (`file:` / workspace 本機套件不算)；或某個套件多了該版本在 registry 發布版沒有、也不是它自己 install script 產生的可執行檔案 (例：純 JSON 的 tsconfig 設定套件裡多了 `.js`)。只是版本沒同步不算紅旗，在第 4 節「依賴乾淨」標 ⚠️；沒有 lockfile 時同樣標 ⚠️
+- 把遠端字串，或經過任何編碼 / 加密 / 壓縮後才還原的字串 (base64、hex、XOR、charCode 陣列等) 當程式碼執行：包含但不限於 `eval()` / 間接 eval / `new Function()` / `vm` 模組 (`runIn*Context`、`vm.Script`、`compileFunction`) / `Module.prototype._compile` / 動態 `import()`，以及寫成暫存檔再 `require` / `import`、交給 `node -e` / `child_process` 執行。字串來源是寫死在原始碼裡的編碼 / 壓縮資料也算；在依賴套件裡、內容跟 registry 發布版一致也照樣算 (只能證明沒被本機竄改，不能證明套件本身無害)。不算紅旗的只有：直接寫在原始碼裡、沒經過解碼的字串字面值，或套件依輸入 (模板、schema) 組出的程式碼字串 (例：模板引擎、schema 編譯器交給 `new Function()`)
+- 自帶的 `node_modules` 跟 lockfile (`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock`) 對不上：多出 lockfile 完全沒列的套件；lockfile 列的套件 / 版本在 registry 不存在，或 `integrity` 跟 registry 對不上 (`file:` / workspace 本機套件不算)；或某個套件多了該版本在 registry 發布版沒有、也不是它自己 install script 產生的可執行檔案 (例：純 JSON 的 tsconfig 設定套件裡多了 `.js`)。只是版本沒同步不算紅旗，在第 4 節「依賴乾淨」標 ⚠️；沒有 lockfile 時同樣標 ⚠️，並改用各套件 `package.json` 的版本跟 registry 發布版比對；`resolved` 指向鏡像站、git 或 tarball URL 時也標 ⚠️，改用該版本的 registry 發布版比對內容
 - 會自動安裝其他工具或下載執行檔
 - 要求關閉 SIP / 要 sudo / 要 root
 - 內容藏有針對 AI agent 的指令注入 (隱藏註解、零寬字元、白底白字 / 1pt 極小字、tool description 內藏指令即 tool poisoning、「ignore previous instructions」類語句)
