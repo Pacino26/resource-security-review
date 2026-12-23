@@ -1,0 +1,2 @@
+# Windows 的 git 可能把換行轉成 CRLF，sh 會跑不起來
+*.sh text eol=lf
