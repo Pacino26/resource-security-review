@@ -80,7 +80,7 @@
 - 作者帳號新、無其他作品、無公開身份
 - README 與實際程式碼功能對不上
 - 把不是直接可讀的程式碼還原後執行：遠端內容，或經編碼 / 加密 / 壓縮、藏在資料檔 (`.json`、`.map`、圖片等) 裡的內容，被當成 JS 執行 (`eval()`、`new Function()`、`vm`、`Module.prototype._compile`、寫成暫存檔再 `require`、`node -e` 等)。在依賴套件裡、內容跟 registry 發布版一致也照樣算。不算：套件依輸入組出程式碼 (模板引擎、schema 編譯器)、載入器讀專案自己的原始碼再執行 (ts-node、jest 這類)、內嵌的 WebAssembly 交給 `WebAssembly.compile`
-- 自帶的 `node_modules` 裡有 registry 上不存在的套件或版本，或某個套件的內容跟該版本的 registry 發布版不同 (例：純 JSON 的 tsconfig 設定套件裡多了 `.js`)。git / tarball / `file:` / workspace 依賴改跟它指向的來源比對；patch-package 這類有宣告的修改不算。lockfile 缺漏、沒同步或指向鏡像站，本身只在第 4 節「依賴乾淨」標 ⚠️，比對照樣要做
+- 自帶的 `node_modules` 裡有 registry 上不存在的套件或版本，或某個套件的內容跟該版本的 registry 發布版不同 (例：純 JSON 的 tsconfig 設定套件裡多了 `.js`)。git / tarball / `file:` / workspace 依賴改跟它指向的來源比對；patch-package 這類有宣告的修改不算；套件自己的安裝腳本產生的檔案 (`node-gyp` 編出的 `build/`、prebuild 下載的 `.node`、`prisma generate` 的產物這類) 改成確認那支腳本真的會產生它們。lockfile 缺漏、沒同步或指向鏡像站，本身只在第 4 節「依賴乾淨」標 ⚠️，比對照樣要做
 - 會自動安裝其他工具或下載執行檔
 - 要求關閉 SIP / 要 sudo / 要 root
 - 內容藏有針對 AI agent 的指令注入 (隱藏註解、零寬字元、白底白字 / 1pt 極小字、tool description 內藏指令即 tool poisoning、「ignore previous instructions」類語句)
