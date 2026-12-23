@@ -1,0 +1,18 @@
+{
+  "description": "Claude 要安裝 skill、plugin、MCP server 或全域套件前，先跳出確認",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/ask-before-install.sh\"",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ]
+  }
+}
